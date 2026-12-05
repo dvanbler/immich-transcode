@@ -127,6 +127,9 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Always reinstall the runtime packages so each release gets
+          # Debian's current security fixes (the Go build stays cached).
+          no-cache-filters: runtime
 
       - name: Check the image reports this version
         run: |
