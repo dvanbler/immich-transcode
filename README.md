@@ -35,14 +35,14 @@ Each video is replaced in place, as if it had always been the smaller file:
 - **Undoable.** `verify` re-checks finished replacements, `redo` re-encodes
   one from its backup, and `restore` puts the original back.
 
-Works with Immich v3 and v4 (tested on v3.3.1, v3.4.3 and v4.0.1). Used on Linux; builds
+Works with Immich v3.2 and later (tested on v3.2.0, v3.3.1, v3.4.3 and v4.0.1). Used on Linux; builds
 are also provided for macOS and Windows. It's an independent community tool,
 not part of the Immich project.
 
 ## Requirements
 
-- Immich server **v3.0 or later**. The client is generated from the v4.0.1 API
-  spec and tested against v3.3.1, v3.4.3 and v4.0.1.
+- Immich server **v3.2 or later**. The client is generated from the v4.0.1 API
+  spec and tested against v3.2.0, v3.3.1, v3.4.3 and v4.0.1.
 - `ffmpeg` and `ffprobe` with libx265, plus `exiftool`. On Debian, Ubuntu
   or Linux Mint: `apt install ffmpeg libimage-exiftool-perl`. Elsewhere, the
   [BtbN static builds](https://github.com/BtbN/FFmpeg-Builds/releases)

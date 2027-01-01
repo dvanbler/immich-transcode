@@ -208,3 +208,14 @@ func TestRequestsOmitUnsetFields(t *testing.T) {
 		"withExif": true
 	}`)
 }
+
+func TestVersionAtLeast(t *testing.T) {
+	for v, want := range map[Version]bool{
+		{2, 9, 9}: false, {3, 0, 0}: false, {3, 1, 9}: false,
+		{3, 2, 0}: true, {3, 2, 4}: true, {3, 10, 0}: true, {4, 0, 1}: true,
+	} {
+		if got := v.AtLeast(MinVersion); got != want {
+			t.Errorf("%s.AtLeast(%s) = %v, want %v", v, MinVersion, got, want)
+		}
+	}
+}

@@ -160,8 +160,8 @@ func (a *app) preflight(ctx context.Context, o preflightOpts) (*session, error) 
 	if err != nil {
 		return nil, fmt.Errorf("contact Immich at %s: %w", cfg.ServerURL, err)
 	}
-	if v.Major < immich.MinMajor {
-		return nil, fmt.Errorf("Immich server is %s; immich-transcode requires v%d or later", v, immich.MinMajor)
+	if !v.AtLeast(immich.MinVersion) {
+		return nil, fmt.Errorf("Immich server is %s; immich-transcode requires %s or later", v, immich.MinVersion)
 	}
 	a.console.Printf("immich   %s at %s (client built from the v%s API spec)", v, cfg.ServerURL, immich.SpecVersion)
 	missing, err := client.MissingPermissions(ctx, o.perms)

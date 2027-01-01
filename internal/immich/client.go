@@ -2,6 +2,7 @@
 package immich
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha1"
 	"encoding/base64"
@@ -26,8 +27,9 @@ import (
 // SpecVersion is the Immich version whose OpenAPI spec generated api.
 const SpecVersion = "4.0.1"
 
-// MinMajor is the lowest server major version supported.
-const MinMajor = 3
+// MinVersion is the lowest server version supported: v3.2.0 added the search
+// filter, order and cursor that SearchVideos uses.
+var MinVersion = Version{Major: 3, Minor: 2}
 
 type Asset = api.AssetResponseDto
 
@@ -125,6 +127,11 @@ func discard(op string, resp *http.Response, err error) error {
 type Version struct{ Major, Minor, Patch int }
 
 func (v Version) String() string { return fmt.Sprintf("v%d.%d.%d", v.Major, v.Minor, v.Patch) }
+
+// AtLeast reports whether v is the same as or newer than o.
+func (v Version) AtLeast(o Version) bool {
+	return cmp.Or(cmp.Compare(v.Major, o.Major), cmp.Compare(v.Minor, o.Minor), cmp.Compare(v.Patch, o.Patch)) >= 0
+}
 
 // ServerVersion returns the server's version.
 func (c *Client) ServerVersion(ctx context.Context) (Version, error) {
