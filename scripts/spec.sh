@@ -2,7 +2,7 @@
 # Fetch or re-pin the Immich OpenAPI spec used to generate the API client.
 #
 #   scripts/spec.sh fetch            download the pinned spec and verify it
-#   scripts/spec.sh update v3.3.0    pin a new release and download its spec
+#   scripts/spec.sh update v4.1.0    pin a new release and download its spec
 set -eu
 
 cd "$(dirname "$0")/.."

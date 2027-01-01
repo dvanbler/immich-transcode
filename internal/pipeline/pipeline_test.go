@@ -59,7 +59,7 @@ func (f *fakeImmich) add(path string, people ...string) string {
 	a.OriginalFileName = filepath.Base(path)
 	var ppl []api.PersonResponseDto
 	for _, p := range people {
-		ppl = append(ppl, api.PersonResponseDto{Id: uuid.New(), Name: p})
+		ppl = append(ppl, api.PersonResponseDto{Id: uuid.New(), Name: &p})
 	}
 	a.People = &ppl
 	desc := "family trip"

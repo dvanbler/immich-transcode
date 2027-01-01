@@ -1,11 +1,13 @@
 # Generates the Immich client used by immich-transcode.
-# Spec pinned to Immich v3.2.4: open-api/immich-openapi-specs.json
+# The spec's Immich version is pinned in spec.mk.
 package: api
 output: client.gen.go
 generate:
   client: true
   models: true
 output-options:
+  overlay:
+    path: ../../../api/overlay.yaml # relative to internal/immich/api
   skip-prune: false
   include-operation-ids:
     - getServerVersion

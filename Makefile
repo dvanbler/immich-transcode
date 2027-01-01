@@ -21,7 +21,7 @@ test:
 spec:
 	scripts/spec.sh fetch
 
-# Pin a new Immich release: make spec-update IMMICH_VERSION=v3.3.0
+# Pin a new Immich release: make spec-update IMMICH_VERSION=v4.1.0
 # Updates api/spec.mk, the spec, SpecVersion and the integration server image.
 spec-update:
 	scripts/spec.sh update $(IMMICH_VERSION)

@@ -42,7 +42,7 @@ func Execute(stampedVersion string) int {
 		Use:     "immich-transcode",
 		Version: a.version,
 		Short:   "Re-encode large, inefficient videos in an Immich library to HEVC",
-		Long: `immich-transcode finds large, inefficiently encoded videos in an Immich v3
+		Long: `immich-transcode finds large, inefficiently encoded videos in an Immich
 library and replaces each with an HEVC re-encode, keeping a verified local
 backup of the original and preserving timeline date, location, albums,
 favorites and other metadata.

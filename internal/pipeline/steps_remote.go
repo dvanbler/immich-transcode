@@ -27,8 +27,8 @@ func NamedPeople(a *immich.Asset) []string {
 	}
 	var names []string
 	for _, person := range *a.People {
-		if person.Name != "" {
-			names = append(names, person.Name)
+		if name := strOr(person.Name); name != "" {
+			names = append(names, name)
 		}
 	}
 	return names
@@ -227,8 +227,8 @@ func (p *Processor) patch(ctx context.Context, rec *manifest.Record) (manifest.S
 //
 // Favorite and visibility are normally already right (sent with the upload);
 // they are still compared because a duplicate upload ignores those fields.
-// Description, rating, date and location can only be written through the
-// deprecated PUT /assets/{id}.
+// Description, rating, date and location can only be written through
+// PATCH /assets/{id}.
 func Diff(oldA, newA *immich.Asset) (api.UpdateAssetDto, []string) {
 	var dto api.UpdateAssetDto
 	var fields []string

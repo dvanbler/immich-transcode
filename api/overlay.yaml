@@ -1,0 +1,18 @@
+# Applied to the pinned spec when generating the client; the spec file itself
+# stays unmodified.
+#
+# oapi-codegen writes an unset nullable field as an explicit null. To Immich
+# that is a value: in an update it erases the description or rating, in a
+# search it means "only assets without one". Leave unset fields out instead.
+# Every property of these request schemas is optional.
+overlay: 1.0.0
+info:
+  title: Omit unset fields from requests
+  version: 1.0.0
+actions:
+  - target: $.components.schemas['UpdateAssetDto','MetadataSearchDto'].properties[*]
+    update:
+      x-omitempty: true
+  - target: $.components.schemas['DateFilterNullable','IdFilterNullable','NumberFilterNullable','StringFilterNullable','StringPatternFilter'].properties[*]
+    update:
+      x-omitempty: true

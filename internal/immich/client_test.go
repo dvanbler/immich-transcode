@@ -2,12 +2,14 @@ package immich
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -151,4 +153,58 @@ func TestClientReportsBadKey(t *testing.T) {
 	if !errors.As(err, &httpErr) || httpErr.Status != http.StatusUnauthorized {
 		t.Errorf("error = %v, want a 401 HTTPError", err)
 	}
+}
+
+// Unset fields must be left out of a request, not sent as null: Immich reads
+// null as "erase this" in an update and "has none" in a search.
+func TestRequestsOmitUnsetFields(t *testing.T) {
+	var method, body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		method, body = r.Method, string(b)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"assets":{"items":[],"nextCursor":null}}`))
+	}))
+	defer srv.Close()
+	c, err := New(srv.URL, "key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	check := func(name, wantMethod, want string) {
+		t.Helper()
+		var g, w any
+		if err := json.Unmarshal([]byte(body), &g); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if err := json.Unmarshal([]byte(want), &w); err != nil {
+			t.Fatal(err)
+		}
+		if method != wantMethod || !reflect.DeepEqual(g, w) {
+			t.Errorf("%s sent %s %s\nwant %s %s", name, method, body, wantMethod, want)
+		}
+	}
+
+	fav := true
+	if err := c.UpdateAsset(ctx, "e5a7d64b-e29c-46d2-bb04-df0044428c85", api.UpdateAssetDto{IsFavorite: &fav}); err != nil {
+		t.Fatal(err)
+	}
+	check("UpdateAsset", "PATCH", `{"isFavorite":true}`)
+
+	before := time.Date(2022, 1, 1, 0, 0, 0, 0, time.UTC)
+	if err := c.SearchVideos(ctx, 1000, &before, func([]Asset) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	check("SearchVideos", "POST", `{
+		"filter": {
+			"type": {"eq": "VIDEO"},
+			"fileSizeInBytes": {"gte": 1000},
+			"visibility": {"in": ["timeline", "archive"]},
+			"isOffline": {"eq": false},
+			"takenAt": {"lt": "2022-01-01T00:00:00Z"}
+		},
+		"orderBy": {"field": "fileSizeInBytes", "direction": "desc"},
+		"size": 250,
+		"withExif": true
+	}`)
 }

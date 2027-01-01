@@ -1,7 +1,7 @@
 //go:build integration
 
 // Package integration runs immich-transcode end to end against a throwaway
-// Immich v3 server (see docker-compose.yml in this directory).
+// Immich server (see docker-compose.yml in this directory).
 package integration
 
 import (
@@ -333,7 +333,7 @@ func TestEndToEnd(t *testing.T) {
 		if newA.OriginalFileName != filepath.Base(set.Portrait.Path) {
 			t.Errorf("filename %q", newA.OriginalFileName)
 		}
-		// v3 album responses no longer list assets; search by album instead.
+		// Album responses don't list assets since v3; search by album instead.
 		var inAlbum struct {
 			Assets struct{ Items []struct{ ID string } }
 		}

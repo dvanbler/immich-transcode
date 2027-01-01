@@ -24,7 +24,7 @@ import (
 )
 
 // SpecVersion is the Immich version whose OpenAPI spec generated api.
-const SpecVersion = "3.3.1"
+const SpecVersion = "4.0.1"
 
 // MinMajor is the lowest server major version supported.
 const MinMajor = 3
@@ -254,8 +254,8 @@ type UploadRequest struct {
 	FileCreatedAt  time.Time
 	FileModifiedAt time.Time
 	SHA1Hex        string
-	// Visibility and IsFavorite are set at upload so the deprecated asset
-	// update endpoint is not needed for them. Empty visibility is omitted.
+	// Visibility and IsFavorite are set at upload so no separate
+	// asset update is needed for them. Empty visibility is omitted.
 	Visibility api.AssetVisibility
 	IsFavorite bool
 }
@@ -347,8 +347,8 @@ func (c *Client) CopyRelationships(ctx context.Context, from, to string) error {
 	return discard("copy asset", resp, err)
 }
 
-// UpdateAsset applies a partial update. PUT /assets/{id} is marked deprecated
-// in the v3.2.4 and v3.3.1 specs, with no replacement yet.
+// UpdateAsset applies a partial update: fields left nil in dto keep their
+// value (PATCH /assets/{id}, supported since v3.0).
 func (c *Client) UpdateAsset(ctx context.Context, id string, dto api.UpdateAssetDto) error {
 	uid, err := parseID(id)
 	if err != nil {

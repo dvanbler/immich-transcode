@@ -35,14 +35,14 @@ Each video is replaced in place, as if it had always been the smaller file:
 - **Undoable.** `verify` re-checks finished replacements, `redo` re-encodes
   one from its backup, and `restore` puts the original back.
 
-Works with Immich v3 (tested on v3.2.4 and v3.3.1). Used on Linux; builds
+Works with Immich v3 and v4 (tested on v3.3.1, v3.4.3 and v4.0.1). Used on Linux; builds
 are also provided for macOS and Windows. It's an independent community tool,
 not part of the Immich project.
 
 ## Requirements
 
-- Immich server **v3.0 or later**. The client is generated from the v3.3.1 API
-  spec and tested against v3.2.4 and v3.3.1.
+- Immich server **v3.0 or later**. The client is generated from the v4.0.1 API
+  spec and tested against v3.3.1, v3.4.3 and v4.0.1.
 - `ffmpeg` and `ffprobe` with libx265, plus `exiftool`. On Debian, Ubuntu
   or Linux Mint: `apt install ffmpeg libimage-exiftool-perl`. Elsewhere, the
   [BtbN static builds](https://github.com/BtbN/FFmpeg-Builds/releases)
@@ -437,7 +437,7 @@ Administration → Jobs in Immich, or assign the face by hand.
 - **Unnamed people**, the face groups Immich's recognition creates by itself,
   don't stop the video. They show in the People section as a face thumbnail
   with no name, and are usually recreated on the replacement.
-- The check only sees names set by the API key's user. In Immich v3 each user
+- The check only sees names set by the API key's user. Since Immich v3 each user
   names people separately, so a name a partner gave a face in your video
   doesn't count.
 - `restore` puts the original back with its faces, if it is still in the
@@ -457,7 +457,7 @@ apply, rollback and retry, needs_confirm, low gain, HDR, corrupt input, an
 interrupted encode and timeline mismatches.
 
 Integration tests run against a **throwaway** Immich in Docker (the version
-pinned in `api/spec.mk`, currently v3.3.1), with all data on tmpfs and the
+pinned in `api/spec.mk`, currently v4.0.1), with all data on tmpfs and the
 server on port 2299:
 
 ```sh
@@ -480,6 +480,8 @@ library.
 
 The Immich client is generated with oapi-codegen (`make generate`), limited to
 the operations listed in [`api/oapi-codegen.yaml`](api/oapi-codegen.yaml).
+[`api/overlay.yaml`](api/overlay.yaml) makes it leave unset fields out of
+requests, because Immich reads an explicit `null` as "erase this".
 
 ### The pinned API spec
 
@@ -490,7 +492,7 @@ and SHA-256:
 
 ```sh
 make spec                                  # re-download the pinned spec and verify its checksum
-make spec-update IMMICH_VERSION=v3.4.0     # pin a newer release
+make spec-update IMMICH_VERSION=v4.1.0     # pin a newer release
 make generate && make test                 # then regenerate the client and test
 ```
 
